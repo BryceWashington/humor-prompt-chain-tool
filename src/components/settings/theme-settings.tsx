@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme, type Theme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ export function ThemeSettings() {
     return <div className="h-24 animate-pulse bg-muted rounded-lg" />;
   }
 
-  const themes = [
+  const themes: { name: string; value: Theme; icon: any }[] = [
     { name: "Light", value: "light", icon: Sun },
     { name: "Dark", value: "dark", icon: Moon },
     { name: "System", value: "system", icon: Monitor },
