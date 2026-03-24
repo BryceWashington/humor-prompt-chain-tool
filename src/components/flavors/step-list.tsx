@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   DndContext,
   closestCenter,
@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 
 export function StepList({ initialSteps, flavorId }: { initialSteps: any[]; flavorId: any }) {
   const [steps, setSteps] = useState(initialSteps);
+  const [isMounted, setIsMounted] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -30,6 +31,11 @@ export function StepList({ initialSteps, flavorId }: { initialSteps: any[]; flav
   );
   const supabase = createClient();
   const router = useRouter();
+
+  useEffect(() => {
+    setIsMounted(true);
+    setSteps(initialSteps);
+  }, [initialSteps]);
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -56,6 +62,16 @@ export function StepList({ initialSteps, flavorId }: { initialSteps: any[]; flav
       
       router.refresh();
     }
+  }
+
+  if (!isMounted) {
+    return (
+      <div className="flex flex-col gap-4">
+        {initialSteps.map((step) => (
+          <div key={step.id} className="h-20 bg-muted animate-pulse rounded-xl" />
+        ))}
+      </div>
+    );
   }
 
   return (

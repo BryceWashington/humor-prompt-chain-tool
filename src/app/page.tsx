@@ -1,4 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Flame, Layers, Hash } from "lucide-react";
 
 export default async function Dashboard() {
   const supabase = await createClient();
@@ -14,24 +16,31 @@ export default async function Dashboard() {
   ]);
 
   const stats = [
-    { name: "Humor Flavors", value: flavorCount || 0 },
-    { name: "Total Steps", value: stepCount || 0 },
-    { name: "Prompt Chains", value: chainCount || 0 },
+    { name: "Humor Flavors", value: flavorCount || 0, icon: Flame, color: "text-orange-500" },
+    { name: "Total Steps", value: stepCount || 0, icon: Layers, color: "text-blue-500" },
+    { name: "Prompt Chains", value: chainCount || 0, icon: Hash, color: "text-green-500" },
   ];
 
   return (
-    <div className="p-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-2">Welcome to the Crackd Humor Admin Tool.</p>
+    <div className="p-8 max-w-7xl mx-auto w-full">
+      <header className="mb-10">
+        <h1 className="text-4xl font-extrabold tracking-tight">Dashboard</h1>
+        <p className="text-lg text-muted-foreground mt-2 font-medium">Welcome to the Crackd Humor Admin Tool.</p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {stats.map((stat) => (
-          <div key={stat.name} className="bg-card p-6 rounded-lg border shadow-sm">
-            <h3 className="text-sm font-medium text-muted-foreground">{stat.name}</h3>
-            <p className="text-3xl font-bold mt-2">{stat.value}</p>
-          </div>
+          <Card key={stat.name} className="border-2 shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                {stat.name}
+              </CardTitle>
+              <stat.icon className={`h-5 w-5 ${stat.color}`} />
+            </CardHeader>
+            <CardContent>
+              <p className="text-4xl font-black">{stat.value}</p>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

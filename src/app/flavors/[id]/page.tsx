@@ -4,18 +4,21 @@ import Link from "next/link";
 import { ChevronLeft, Play, Plus, GripVertical, Settings2, Trash2 } from "lucide-react";
 import { StepList } from "@/components/flavors/step-list";
 import { TestFlavorDialog } from "@/components/flavors/test-flavor-dialog";
+import { AddStepButton } from "@/components/flavors/add-step-button";
+import { Button } from "@/components/ui/button";
 
 export default async function FlavorDetailsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
   const supabase = await createClient();
 
   const { data: flavor } = await supabase
     .from("humor_flavors")
     .select("*, humor_flavor_steps(*)")
-    .eq("id", params.id)
+    .eq("id", id)
     .single();
 
   if (!flavor) {
@@ -42,10 +45,7 @@ export default async function FlavorDetailsPage({
           </div>
           <div className="flex gap-3">
             <TestFlavorDialog flavorId={flavor.id} />
-            <button className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md hover:opacity-90 transition-opacity font-medium">
-              <Plus className="h-5 w-5" />
-              Add Step
-            </button>
+            <AddStepButton flavorId={flavor.id} nextOrder={sortedSteps.length + 1} />
           </div>
         </div>
       </header>

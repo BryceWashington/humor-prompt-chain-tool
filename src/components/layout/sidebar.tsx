@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Flame, Settings, LogOut } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -16,8 +17,9 @@ export function Sidebar() {
 
   return (
     <div className="flex flex-col w-64 border-r bg-card min-h-screen">
-      <div className="p-6">
-        <h1 className="text-2xl font-bold tracking-tight">Crackd Admin</h1>
+      <div className="p-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">Crackd</h1>
+        <ThemeToggle />
       </div>
       <nav className="flex-1 px-4 space-y-1">
         {navigation.map((item) => {

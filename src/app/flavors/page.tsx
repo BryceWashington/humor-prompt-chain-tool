@@ -1,114 +1,109 @@
 import { createClient } from "@/utils/supabase/server";
 import Link from "next/link";
-import { Plus, ChevronRight, Settings2, Trash2 } from "lucide-react";
+import { ChevronRight, Flame, Search } from "lucide-react";
+import { Card, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { AddFlavorDialog } from "@/components/flavors/add-flavor-dialog";
+import { FlavorCardActions } from "@/components/flavors/flavor-card-actions";
+import { FlavorSearch } from "@/components/flavors/flavor-search";
 import { cn } from "@/lib/utils";
 
-export default async function FlavorsPage() {
+export default async function FlavorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
   const supabase = await createClient();
 
-  const { data: flavors, error } = await supabase
+  let query = supabase
     .from("humor_flavors")
-    .select("*, humor_flavor_steps(count)")
-    .order("created_datetime_utc", { ascending: false });
+    .select("*, humor_flavor_steps(count)");
+
+  if (q) {
+    query = query.or(`slug.ilike.%${q}%,description.ilike.%${q}%`);
+  }
+
+  const { data: flavors, error } = await query.order("created_datetime_utc", { ascending: false });
 
   return (
-    <div className="p-8">
-      <header className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Humor Flavors</h1>
-          <p className="text-muted-foreground mt-2">Manage prompt chains and their steps.</p>
+    <div className="p-8 max-w-7xl mx-auto w-full">
+      <header className="flex flex-col gap-8 mb-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Humor Flavors</h1>
+            <p className="text-lg text-muted-foreground mt-2 font-medium">Architect and refine your prompt chains.</p>
+          </div>
+          <AddFlavorDialog />
         </div>
-        <Link
-          href="/flavors/new"
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md hover:opacity-90 transition-opacity font-medium"
-        >
-          <Plus className="h-5 w-5" />
-          Create Flavor
-        </Link>
+        <FlavorSearch />
       </header>
 
       {error ? (
-        <div className="p-4 bg-destructive/10 text-destructive rounded-md border border-destructive/20">
-          Error loading flavors: {error.message}
-        </div>
+        <Card className="border-destructive/20 bg-destructive/5">
+          <div className="p-6 text-destructive font-medium text-center">
+            Error loading flavors: {error.message}
+          </div>
+        </Card>
       ) : flavors?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-card rounded-lg border border-dashed border-muted-foreground/25">
-          <p className="text-muted-foreground">No humor flavors found.</p>
-          <Link
-            href="/flavors/new"
-            className="text-primary hover:underline mt-2 font-medium"
-          >
-            Create your first one
-          </Link>
+        <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed rounded-3xl bg-muted/5 px-4">
+          <div className="h-16 w-16 bg-muted rounded-2xl flex items-center justify-center mb-6">
+            <Search className="h-8 w-8 text-muted-foreground/40" />
+          </div>
+          <h2 className="text-2xl font-bold tracking-tight mb-2">
+            {q ? `No results for "${q}"` : "No humor flavors found"}
+          </h2>
+          <p className="text-muted-foreground max-w-sm mb-8 leading-relaxed">
+            {q 
+              ? "Try adjusting your search terms or create a new flavor to get started." 
+              : "Start by creating a new humor flavor to begin building your prompt chains."}
+          </p>
+          <AddFlavorDialog />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {flavors?.map((flavor) => (
-            <div
+            <Card
               key={flavor.id}
-              className="group bg-card p-6 rounded-lg border shadow-sm hover:border-primary/50 transition-all flex flex-col justify-between"
+              className="group hover:ring-2 hover:ring-primary/20 transition-all duration-300 flex flex-col h-full border-2"
             >
-              <div>
-                <div className="flex items-start justify-between mb-4">
-                  <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
-                    <Flame className="h-6 w-6" />
+              <CardHeader className="pb-4">
+                <div className="flex items-start justify-between">
+                  <div className="h-12 w-12 bg-primary/5 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
+                    <Flame className="h-6 w-6 fill-primary/10" />
                   </div>
-                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Link
-                      href={`/flavors/${flavor.id}/edit`}
-                      className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground"
-                    >
-                      <Settings2 className="h-4 w-4" />
-                    </Link>
-                    <button className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
+                  <FlavorCardActions flavor={flavor} />
                 </div>
-                <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
+                <CardTitle className="text-2xl font-bold mt-4 leading-tight">
                   {flavor.slug}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-2 line-clamp-2 min-h-[2.5rem]">
+                </CardTitle>
+                <CardDescription className="mt-2 line-clamp-2 text-sm leading-relaxed min-h-[2.5rem]">
                   {flavor.description || "No description provided."}
-                </p>
-              </div>
+                </CardDescription>
+              </CardHeader>
               
-              <div className="mt-6 pt-6 border-t flex items-center justify-between">
-                <span className="text-sm font-medium text-muted-foreground">
-                  {flavor.humor_flavor_steps[0]?.count || 0} Steps
-                </span>
-                <Link
-                  href={`/flavors/${flavor.id}`}
-                  className="flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all"
+              <div className="flex-1" />
+
+              <CardFooter className="pt-6 border-t bg-muted/5 flex items-center justify-between">
+                <div className="flex flex-col">
+                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Steps</span>
+                   <span className="text-xl font-black text-foreground">
+                    {flavor.humor_flavor_steps[0]?.count || 0}
+                  </span>
+                </div>
+                <Link 
+                  href={`/flavors/${flavor.id}`} 
+                  className={cn(buttonVariants({ variant: "ghost" }), "group/btn h-10 px-4 flex items-center gap-2 font-bold text-primary")}
                 >
                   Manage Steps
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
                 </Link>
-              </div>
-            </div>
+              </CardFooter>
+            </Card>
           ))}
         </div>
       )}
     </div>
-  );
-}
-
-// Simple icon for the card
-function Flame({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-    </svg>
   );
 }
