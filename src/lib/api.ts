@@ -42,3 +42,16 @@ export async function testHumorFlavor(file: File, flavorId: string, token: strin
 
   return captions;
 }
+
+export async function generateCaptionsForImage(imageId: string, flavorId: string, token: string) {
+  const captions = await fetch(`${API_BASE}/pipeline/generate-captions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ imageId, humorFlavorId: flavorId }),
+  }).then((res) => res.json());
+
+  return captions;
+}
